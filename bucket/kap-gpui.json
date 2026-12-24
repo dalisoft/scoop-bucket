@@ -1,0 +1,45 @@
+{
+    "version": "4.1.0",
+    "description": "Screen recorder, the Rust and GPUI rewrite of Kap",
+    "homepage": "https://github.com/dalisoft/kap-gpui",
+    "license": "MIT",
+    "notes": [
+        "Quit Kap from its tray icon before you update or uninstall it.",
+        "Your settings are kept when you uninstall Kap."
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/dalisoft/kap-gpui/releases/download/v4.1.0/Kap-4.1.0-windows-x86_64.zip",
+            "hash": "efe3c8a4493f55395d762e9b08e1ecdc5d80eb8afeb4134183ab4a43290b40fb"
+        }
+    },
+    "extract_dir": "Kap",
+    "shortcuts": [
+        [
+            "Kap.exe",
+            "Kap"
+        ]
+    ],
+    "post_uninstall": [
+        "if ($cmd -eq 'uninstall') {",
+        "    # Kap adds this itself when it should start at login.",
+        "    $run = 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run'",
+        "    if ((Get-ItemProperty $run -ErrorAction SilentlyContinue).Kap -like '*\\apps\\kap-gpui\\*') { Remove-ItemProperty $run -Name Kap }",
+        "}"
+    ],
+    "checkver": {
+        "url": "https://api.github.com/repos/dalisoft/kap-gpui/releases?per_page=100",
+        "regex": "\"tag_name\":\\s*\"v([\\d.]+)\""
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/dalisoft/kap-gpui/releases/download/v$version/Kap-$version-windows-x86_64.zip"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS",
+            "regex": "$sha256\\s+$basename"
+        }
+    }
+}

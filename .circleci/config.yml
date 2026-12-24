@@ -1,0 +1,65 @@
+version: 2.1
+
+jobs:
+  check:
+    docker: [{ image: "cimg/python:3.14" }]
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Check the Markdown and the scripts
+          command: |
+            pip install --quiet rumdl shellcheck-py jsonschema
+            rumdl check ./*.md
+            shellcheck -x scripts/*.sh
+      - run:
+          name: Check the manifests
+          command: scripts/check.sh
+
+  update:
+    docker: [{ image: "cimg/base:current" }]
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Look for a new version of Kap GPUI
+          command: scripts/update.sh
+
+  windows:
+    machine: { image: "windows-server-2022-gui:current" }
+    resource_class: windows.medium
+    shell: powershell.exe -NoProfile -ExecutionPolicy Bypass
+    steps:
+      - checkout
+      - run:
+          name: Install Kap GPUI with Scoop
+          command: scripts/test.ps1
+
+  merge:
+    docker: [{ image: "cimg/base:current" }]
+    resource_class: small
+    steps:
+      - checkout
+      - run:
+          name: Move main to the new version
+          command: scripts/merge.sh "$CIRCLE_BRANCH"
+
+# The context has GITHUB_TOKEN, which may write the contents of this repository.
+workflows:
+  hourly:
+    triggers:
+      - schedule:
+          cron: "30 * * * *"
+          filters: { branches: { only: main } }
+    jobs:
+      - update: { context: kap-gpui-release }
+
+  # Windows costs more credits, so main isn't tested on it again.
+  check:
+    jobs:
+      - check: { filters: { branches: { ignore: /prepare-.*/ } } }
+      - windows: { filters: { branches: { ignore: [main, /prepare-.*/] } } }
+      - merge:
+          requires: [check, windows]
+          context: kap-gpui-release
+          filters: { branches: { only: /bump-kap-gpui-.*/ } }
