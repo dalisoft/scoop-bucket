@@ -9,7 +9,7 @@ jobs:
       - run:
           name: Check the Markdown and the scripts
           command: |
-            pip install --quiet rumdl shellcheck-py jsonschema
+            pip install --quiet rumdl shellcheck-py check-jsonschema
             rumdl check ./*.md
             shellcheck -x scripts/*.sh
       - run:

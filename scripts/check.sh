@@ -7,7 +7,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 curl -fsSL -o "$work/schema.json" https://raw.githubusercontent.com/ScoopInstaller/Scoop/master/schema.json
 for manifest in bucket/*.json; do
-  python3 -m jsonschema -i "$manifest" "$work/schema.json"
+  check-jsonschema --schemafile "$work/schema.json" "$manifest"
   # update.sh writes the files like this, so a new version changes only its own lines.
   jq --indent 4 . "$manifest" | cmp - "$manifest"
   jq -r '.architecture[] | "\(.hash) \(.url)"' "$manifest" | while read -r hash url; do
