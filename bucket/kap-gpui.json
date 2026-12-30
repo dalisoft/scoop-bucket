@@ -1,5 +1,5 @@
 {
-    "version": "4.2.0",
+    "version": "4.2.1",
     "description": "Screen recorder, the Rust and GPUI rewrite of Kap",
     "homepage": "https://github.com/dalisoft/kap-gpui",
     "license": "MIT",
@@ -9,8 +9,8 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/dalisoft/kap-gpui/releases/download/v4.2.0/Kap-4.2.0-windows-x86_64.zip",
-            "hash": "66e66981c00ab38e1fc385ca67b1eac71ef0a7cc48d297cb1ad7d894814643c5"
+            "url": "https://github.com/dalisoft/kap-gpui/releases/download/v4.2.1/Kap-4.2.1-windows-x86_64.zip",
+            "hash": "f4c9a2bc47d8ef0e80f46f7fa46cb16611a463b2116770279ac122ec8ce4ee6f"
         }
     },
     "extract_dir": "Kap",
